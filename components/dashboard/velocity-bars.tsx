@@ -67,7 +67,7 @@ export function VelocityBars({ data }: { data: DashboardData["velocityByProject"
             }}
             labelStyle={{ color: "var(--foreground)", fontWeight: 500 }}
             itemStyle={{ color: "var(--foreground)" }}
-            formatter={(value: number) => [`${value} shipped`, ""]}
+            formatter={(value) => [`${value} shipped`, ""]}
           />
           <Bar dataKey="shippedCount" fill="var(--accent)" radius={[0, 2, 2, 0]} />
         </BarChart>

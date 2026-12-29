@@ -6,7 +6,7 @@
 # image to guarantee native packages like @libsql/client are present —
 # the Next.js standalone trace does not reliably follow native .node binaries.
 # ──────────────────────────────────────────────
-FROM node:24-slim AS prod-deps
+FROM node:26-trixie-slim AS prod-deps
 
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -22,7 +22,7 @@ RUN npm ci --omit=dev
 # on the build host (e.g. arm64 on Apple Silicon) regardless of the target
 # platform.  The output is pure JS — not architecture-specific.
 # ──────────────────────────────────────────────
-FROM --platform=$BUILDPLATFORM node:24 AS builder
+FROM --platform=$BUILDPLATFORM node:26-trixie AS builder
 
 WORKDIR /app
 
@@ -49,7 +49,7 @@ RUN npx esbuild scripts/migrate-node.ts \
 # Stage 3: runtime
 # Minimal image — no bun, no npm, no build toolchain.
 # ──────────────────────────────────────────────
-FROM node:24-slim AS runtime
+FROM node:26-trixie-slim AS runtime
 
 ENV RUNTIME=node \
     PORT=3000 \
@@ -60,8 +60,9 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends gosu && rm -rf /var/lib/apt/lists/*
 
-RUN addgroup --system --gid 1001 seeder && \
-    adduser  --system --uid 1001 --ingroup seeder seeder
+# groupadd/useradd rather than addgroup/adduser: Debian 13 slim leaves out adduser.
+RUN groupadd --system --gid 1001 seeder && \
+    useradd  --system --uid 1001 --gid seeder --no-create-home seeder
 
 # Standalone server bundle (includes its own minimal traced node_modules).
 COPY --from=builder --chown=seeder:seeder /app/.next/standalone ./

@@ -80,7 +80,7 @@ export function ThroughputChart({ data }: { data: DashboardData["throughput"] })
               }}
               labelStyle={{ color: "var(--foreground)", fontWeight: 500 }}
               itemStyle={{ color: "var(--foreground)" }}
-              formatter={(value: number, name) => {
+              formatter={(value, name) => {
                 const noun = name === "Shipped" ? "shipped" : "subtasks";
                 return [`${value} ${noun}`, ""];
               }}
